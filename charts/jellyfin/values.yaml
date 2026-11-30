@@ -176,7 +176,7 @@ ingress:
 
 # Gateway API HTTPRoute. Requires the Gateway API CRDs and an existing Gateway to
 # attach to. This is an alternative to `ingress`.
-gateway:
+httpRoute:
   # -- Create an HTTPRoute for Jellyfin.
   enabled: false
   # -- Additional annotations for the HTTPRoute.
