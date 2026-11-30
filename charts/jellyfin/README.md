@@ -174,11 +174,11 @@ API CRDs and an existing `Gateway` to attach to.
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| `gateway.enabled` | bool | `false` | Create an `HTTPRoute` for Jellyfin. |
-| `gateway.annotations` | object | `{}` | Annotations for the HTTPRoute. |
-| `gateway.parentRefs` | list | `[]` | References to the Gateway(s) the route attaches to. |
-| `gateway.hostnames` | list | `[jellyfin.local]` | Hostnames the route matches. |
-| `gateway.path` | string | `/` | Path prefix to match. |
+| `httpRoute.enabled` | bool | `false` | Create an `HTTPRoute` for Jellyfin. |
+| `httpRoute.annotations` | object | `{}` | Annotations for the HTTPRoute. |
+| `httpRoute.parentRefs` | list | `[]` | References to the Gateway(s) the route attaches to. |
+| `httpRoute.hostnames` | list | `[jellyfin.local]` | Hostnames the route matches. |
+| `httpRoute.path` | string | `/` | Path prefix to match. |
 
 ### NetworkPolicy
 
@@ -191,6 +191,13 @@ API CRDs and an existing `Gateway` to attach to.
 | `networkPolicy.egress` | list | `[]` | Extra egress rules (used when `allowAllOutbound` is `false`). |
 
 ## Upgrading
+
+### Upgrading to 3.0.0 from 2.x
+
+The `gateway` values key is renamed to `httpRoute`, the name most charts and
+`helm create` use. If your values file sets `gateway`, rename it to `httpRoute`;
+the settings under it are unchanged. Installing with the old key fails with a
+message saying so.
 
 ### Upgrading to 2.0.0 from 1.x
 
