@@ -90,6 +90,17 @@ resources:
 #    (https://kubernetes.io/docs/concepts/workloads/pods/user-namespaces/)
 hostUsers:
 
+# -- RuntimeClass for the pod, e.g. `nvidia` if your cluster runs GPU containers through
+#    a separate runtime. Leave empty when the GPU device plugin uses CDI.
+runtimeClassName: ""
+
+# -- Extra environment variables for the jellyfin container, as a list of EnvVar objects.
+extraEnv: []
+# example:
+#   extraEnv:
+#     - name: JELLYFIN_PublishedServerUrl
+#       value: https://jellyfin.example.com
+
 # -- Security context for the pod (https://kubernetes.io/docs/tasks/configure-pod-container/security-context/)
 podSecurityContext:
   runAsGroup: 64710

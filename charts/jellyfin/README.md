@@ -7,6 +7,7 @@
 - [Accessing Jellyfin](#accessing-jellyfin)
 - [Mounting media libraries](#mounting-media-libraries)
 - [User namespaces](#user-namespaces)
+- [Hardware transcoding](#hardware-transcoding)
 - [Testing the deployment](#testing-the-deployment)
 - [Uninstalling](#uninstalling)
 - [Configuration](#configuration)
@@ -107,6 +108,7 @@ It's off by default because the pod won't start unless the whole stack supports 
 
 If you pass a GPU to Jellyfin for hardware transcoding, check that transcoding still
 works: device access inside a user namespace depends on your runtime and device plugin.
+NVIDIA NVENC/NVDEC through the GPU Operator with CDI works.
 
 ```yaml
 hostUsers: false
@@ -114,6 +116,46 @@ hostUsers: false
 
 See [User Namespaces](https://kubernetes.io/docs/concepts/workloads/pods/user-namespaces/)
 in the Kubernetes docs.
+
+## Hardware transcoding
+
+Jellyfin can transcode on a GPU. The pod gets one through your GPU vendor's device
+plugin: request the device in `resources.jellyfin.limits`, and Kubernetes schedules the
+pod onto a node that has one and passes the device in. Then turn it on in Jellyfin under
+Dashboard → Playback → Transcoding.
+
+### NVIDIA
+
+With the [NVIDIA GPU Operator](https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/)
+or the NVIDIA device plugin:
+
+```yaml
+resources:
+  jellyfin:
+    limits:
+      nvidia.com/gpu: 1
+```
+
+If your cluster runs GPU containers through a separate runtime rather than CDI, also
+set `runtimeClassName: nvidia` (or whatever your RuntimeClass is called). The Jellyfin
+image already sets `NVIDIA_DRIVER_CAPABILITIES=compute,video,utility`, which NVENC and
+NVDEC need. Use `extraEnv` if your setup needs other variables.
+
+In Jellyfin, pick **NVIDIA NVENC** as the hardware acceleration and tick the codecs your
+GPU can decode.
+
+### Intel and AMD
+
+Use the [Intel GPU device plugin](https://github.com/intel/intel-device-plugins-for-kubernetes)
+(`gpu.intel.com/i915`, or `gpu.intel.com/xe` on newer GPUs) or
+[AMD's device plugin](https://github.com/ROCm/k8s-device-plugin) (`amd.com/gpu`) the same
+way, and pick **Intel QuickSync** or **VAAPI** (Intel) or **VAAPI** (AMD; AMF is
+Windows-only) in Jellyfin. The
+render device usually belongs to a `render` group on the node: if Jellyfin can't open it,
+add that group's GID to `podSecurityContext.supplementalGroups`. See your plugin's docs.
+
+Don't mount `/dev/dri` with a `hostPath` volume instead. The container isn't allowed to
+use a device it reaches that way unless it runs privileged.
 
 ## Testing the deployment
 
@@ -167,6 +209,8 @@ them with `--set key=value` or a custom `-f values.yaml`.
 | `topologySpreadConstraints` | list | `[]` | Topology spread constraints. |
 | `resources.jellyfin.requests` | object | `{cpu: 500m, memory: 512Mi}` | Container resource requests. |
 | `resources.jellyfin.limits` | object | `{cpu: "2", memory: 6Gi}` | Container resource limits. |
+| `runtimeClassName` | string | `""` | RuntimeClass for the pod, e.g. `nvidia`. See [Hardware transcoding](#hardware-transcoding). |
+| `extraEnv` | list | `[]` | Extra environment variables for the jellyfin container (EnvVar objects). |
 | `hostUsers` | bool | unset (shares the node's user namespace) | `false` runs the pod in its own user namespace. See [User namespaces](#user-namespaces). |
 | `podSecurityContext` | object | runs as UID/GID `64710`, non-root, `RuntimeDefault` seccomp | Pod-level security context. |
 | `containerSecurityContext` | object | drops all caps, read-only root FS, no privilege escalation, UID/GID `64710` | Container-level security context. |
