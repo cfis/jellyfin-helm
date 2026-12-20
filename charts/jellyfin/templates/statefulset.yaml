@@ -74,6 +74,9 @@ spec:
             {{- range $name, $claim := .Values.mediaVolumes }}
             - name: {{ include "jellyfin.fullname" $ }}-{{ $name }}
               mountPath: /media/{{ $name }}
+              {{- if $claim.readOnly }}
+              readOnly: true
+              {{- end }}
             {{- end }}
             # See note below why we need to do this
             - name: tmp

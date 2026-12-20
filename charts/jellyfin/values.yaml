@@ -145,6 +145,9 @@ mediaVolumes: {}
 #   resources:
 #     requests:
 #       storage: 1Ti
+#   # Mount read-only. Jellyfin then can't save artwork, NFO files, subtitles or
+#   # lyrics into this folder, or delete media from the web UI.
+#   readOnly: true
 
 serviceAccount:
   create: false
