@@ -3,6 +3,28 @@ entries:
   jellyfin:
   - apiVersion: v2
     appVersion: "12.4"
+    created: "2026-12-20T23:33:55.611227186Z"
+    description: A Helm chart for Jellyfin, the free software media system.
+    digest: 51d5d1ccb57a1ba15ad03234edefca1e060c5a6a4886eb1288bc0a85149be5d2
+    home: https://jellyfin.org/
+    icon: https://raw.githubusercontent.com/jellyfin/jellyfin-ux/master/branding/SVG/icon-transparent.svg
+    keywords:
+    - jellyfin
+    - media
+    - media-server
+    - streaming
+    maintainers:
+    - name: Charlie Savage
+    name: jellyfin
+    sources:
+    - https://github.com/cfis/jellyfin-helm
+    - https://github.com/jellyfin/jellyfin
+    type: application
+    urls:
+    - https://github.com/cfis/jellyfin-helm/releases/download/jellyfin-3.1.0/jellyfin-3.1.0.tgz
+    version: 3.1.0
+  - apiVersion: v2
+    appVersion: "12.4"
     created: "2026-11-30T01:39:26.352235952Z"
     description: A Helm chart for Jellyfin, the free software media system.
     digest: 977235f36f98ef21816bf71f7c028d3d34a94e5517ee32e5074ce799106f48d9
@@ -140,4 +162,4 @@ entries:
     urls:
     - https://github.com/cfis/jellyfin-helm/releases/download/jellyfin-0.3.0/jellyfin-0.3.0.tgz
     version: 0.3.0
-generated: "2026-11-30T01:39:26.352378217Z"
+generated: "2026-12-20T23:33:55.611304901Z"
