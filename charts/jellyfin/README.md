@@ -72,10 +72,17 @@ mediaVolumes:
   # Reuse a PVC you already created, mounted at /media/music
   music:
     existingClaim: my-music-pvc
+    readOnly: true
 ```
 
 Point Jellyfin's library at `/media/movies`, `/media/music`, etc. when adding
 libraries in the web UI.
+
+Set `readOnly: true` on a volume to mount it read-only. Then a compromised or
+misbehaving Jellyfin can't change or delete your media. Jellyfin only needs write
+access to a library if you've turned on saving artwork, metadata (NFO files),
+subtitles or lyrics into media folders in that library's settings, or want to delete
+media from the web UI.
 
 ## Testing the deployment
 
@@ -143,7 +150,7 @@ them with `--set key=value` or a custom `-f values.yaml`.
 | `persistence.cache.storageClassName` | string | `nil` (cluster default) | StorageClass for the cache PVC. |
 | `persistence.cache.accessModes` | list | `[ReadWriteOnce]` | Access modes for the cache PVC. |
 | `persistence.cache.resources.requests.storage` | string | `2Gi` | Size of the cache PVC. |
-| `mediaVolumes` | object | `{}` | Additional PVCs mounted under `/media/<key>` (e.g. movies, music). |
+| `mediaVolumes` | object | `{}` | Additional PVCs mounted under `/media/<key>` (e.g. movies, music). Set `readOnly: true` on an entry to mount it read-only. |
 
 ### ServiceAccount
 
