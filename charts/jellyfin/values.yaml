@@ -82,6 +82,14 @@ resources:
       cpu: '2'
       memory: 6Gi
 
+# -- Run the pod in its own user namespace (`hostUsers: false`). Container UIDs then map
+#    to an unused range on the node, so a process that escapes the container has no
+#    privileges there. Unset (the default) leaves the field out and the pod shares the
+#    node's user namespace. Requires Kubernetes 1.33+, containerd 2.0+ or CRI-O 1.25+,
+#    Linux 6.3+, and volumes on filesystems that support idmapped mounts (not NFS).
+#    (https://kubernetes.io/docs/concepts/workloads/pods/user-namespaces/)
+hostUsers:
+
 # -- Security context for the pod (https://kubernetes.io/docs/tasks/configure-pod-container/security-context/)
 podSecurityContext:
   runAsGroup: 64710

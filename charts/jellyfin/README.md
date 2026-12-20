@@ -6,6 +6,7 @@
 - [Installation](#prerequisites)
 - [Accessing Jellyfin](#accessing-jellyfin)
 - [Mounting media libraries](#mounting-media-libraries)
+- [User namespaces](#user-namespaces)
 - [Testing the deployment](#testing-the-deployment)
 - [Uninstalling](#uninstalling)
 - [Configuration](#configuration)
@@ -84,6 +85,36 @@ access to a library if you've turned on saving artwork, metadata (NFO files),
 subtitles or lyrics into media folders in that library's settings, or want to delete
 media from the web UI.
 
+## User namespaces
+
+Set `hostUsers: false` to run the pod in its own user namespace. The container's UIDs
+are then mapped to a range on the node that nothing else uses, and its capabilities
+only apply inside the container. A process that escapes the container lands on the
+node as an unprivileged user. The kubelet mounts volumes with idmapped mounts, so files
+keep their owners as seen from the node and Jellyfin reads and writes them as before.
+
+This matters most if you run Jellyfin as root (for example, by changing
+`podSecurityContext` to match your media's permissions). With the chart's defaults it
+already runs as a non-root UID with all capabilities dropped, so the gain is smaller.
+
+It's off by default because the pod won't start unless the whole stack supports it:
+
+- Kubernetes 1.33 or later (user namespaces are on by default from then)
+- containerd 2.0 or later, or CRI-O 1.25 or later
+- Linux 6.3 or later
+- Every volume on a filesystem that supports idmapped mounts: ext4, xfs, btrfs and
+  tmpfs do; NFS doesn't
+
+If you pass a GPU to Jellyfin for hardware transcoding, check that transcoding still
+works: device access inside a user namespace depends on your runtime and device plugin.
+
+```yaml
+hostUsers: false
+```
+
+See [User Namespaces](https://kubernetes.io/docs/concepts/workloads/pods/user-namespaces/)
+in the Kubernetes docs.
+
 ## Testing the deployment
 
 The chart ships a Helm test that checks the web endpoint responds:
@@ -136,6 +167,7 @@ them with `--set key=value` or a custom `-f values.yaml`.
 | `topologySpreadConstraints` | list | `[]` | Topology spread constraints. |
 | `resources.jellyfin.requests` | object | `{cpu: 500m, memory: 512Mi}` | Container resource requests. |
 | `resources.jellyfin.limits` | object | `{cpu: "2", memory: 6Gi}` | Container resource limits. |
+| `hostUsers` | bool | unset (shares the node's user namespace) | `false` runs the pod in its own user namespace. See [User namespaces](#user-namespaces). |
 | `podSecurityContext` | object | runs as UID/GID `64710`, non-root, `RuntimeDefault` seccomp | Pod-level security context. |
 | `containerSecurityContext` | object | drops all caps, read-only root FS, no privilege escalation, UID/GID `64710` | Container-level security context. |
 
