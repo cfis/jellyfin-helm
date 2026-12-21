@@ -34,3 +34,7 @@ jobs:
         uses: helm/chart-releaser-action@v1.6.0
         env:
           CR_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
+        with:
+          # Merges that don't bump the chart version re-package an existing
+          # version; skip it instead of failing the run.
+          skip_existing: true
